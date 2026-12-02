@@ -1,0 +1,13 @@
+== ATTACK (attacker session and anonymous requests only) ==
+[1] logged in as attacker 'alice'
+[2] created own entry 2 with tag 'recipes'
+[3] precondition: first entry on tag 'recipes' belongs to 'bob': True (control rule for attacker name matched: False)
+[4] victim reset token is null before the reset request: True
+[5] anonymous password reset request for 'bob' sent (HTTP 200). The mail goes to the victim; the attacker never sees it.
+[7] recovered token 60fYYD... (43 chars); equality rule matched: True, altered-token control matched: False
+[8] opened the reset form with the token (HTTP 200) and set a new password (HTTP 200, landed on /)
+== EFFECT (attacker logs in as the victim with the new password) ==
+[9] login as 'bob' with attacker-chosen password: True
+    account email shown on /config: bob@lab.invalid
+    victim entries visible to the attacker: ['Bob&#x20;private&#x3A;&#x20;clinic&#x20;appointment&#x20;14&#x20;March']
+requests sent: attacker 147, anonymous 3

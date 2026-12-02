@@ -1,0 +1,15 @@
+# Lab: wallabag 2.6.17, default SQLite configuration, loopback only.
+# The mail service is a local sink so that outgoing mail (password reset) succeeds, as on a
+# deployment with working mail. Nothing reads the sink during the PoC.
+services:
+  wallabag:
+    image: wallabag/wallabag:2.6.17
+    container_name: wallabag
+    ports:
+      - "127.0.0.1:8080:80"
+    environment:
+      SYMFONY__ENV__DOMAIN_NAME: "http://127.0.0.1:8080"
+      SYMFONY__ENV__MAILER_DSN: "smtp://mail:1025"
+  mail:
+    image: axllent/mailpit:v1.20
+    container_name: mail

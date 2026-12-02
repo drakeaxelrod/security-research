@@ -1,0 +1,3 @@
+[{"rule":"tags.first.entries.first.user.username = \"bob\"","tags":["owner-is-bob"]},
+ {"rule":"tags.first.entries.first.user.username = \"alice\"","tags":["owner-is-alice"]},
+ {"rule":"tags.first.entries.first.user.email matches \"@\"","tags":["email-read"]}]

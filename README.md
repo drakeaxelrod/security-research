@@ -19,7 +19,9 @@ One folder per project, one folder per finding inside it:
 
 ## Published findings
 
-None yet. Entries are added when the corresponding advisory is published.
+| Project | Finding | Advisory | Fixed in | Authors |
+|---|---|---|---|---|
+| wallabag | [Account takeover through imported tagging rules](wallabag/GHSA-2cfc-5mg3-74jc-tagging-rule-import-account-takeover) | [GHSA-2cfc-5mg3-74jc](https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc) | 2.6.18 | Drake Axelrod, Simon Nilsson |
 
 ## Use
 
