@@ -8,7 +8,7 @@ By Drake Axelrod and Simon Nilsson.
 
 Rules created in the settings form are checked against an allow-list of variables and operators. Rules imported from a JSON file were not. An imported rule can therefore use any property path the rule engine can resolve, and the engine resolves paths through object relations. Starting from the attacker's own entry, a rule can reach another user's account through a tag the two of them share, and test any field on it.
 
-We used this to read a victim's password reset token, set a new password and log in as the victim. The maintainers fixed it in wallabag 2.6.18 and published [GHSA-2cfc-5mg3-74jc](https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc). The advisory rates the same import path as remote code execution, because rules are compiled to PHP when they run. We did not demonstrate code execution. This write-up covers the account takeover we reported.
+We used this to read a victim's password reset token, set a new password and log in as the victim. The maintainers fixed it in wallabag 2.6.18 and published [GHSA-2cfc-5mg3-74jc](https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc), one advisory for the same import path that credits ten reporters, ours among them. Because rules are compiled to PHP when they run, the advisory treats the import as remote code execution and rates it CVSS 8.8 (high). We did not demonstrate code execution. This write-up covers the account takeover we reported.
 
 | | |
 | --- | --- |
@@ -16,9 +16,10 @@ We used this to read a victim's password reset token, set a new password and log
 | Affected | 2.4.0 to 2.6.17 |
 | Fixed | 2.6.18 |
 | Advisory | [GHSA-2cfc-5mg3-74jc](https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc) |
-| CWE | CWE-20 (improper input validation), CWE-863 (incorrect authorization) |
-| Our score | CVSS 3.1 6.8, `AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N` |
-| Vendor score | CVSS 3.1 8.8, `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` (code execution) |
+| Advisory score | CVSS 3.1 8.8, high, `AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H` (code execution) |
+| Advisory CWE | CWE-20 (improper input validation), CWE-94 (code injection) |
+| Our score | CVSS 3.1 6.8, `AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N`, for the account takeover alone |
+| Our CWE | CWE-20, CWE-863 (incorrect authorization) |
 
 > **Note:** If you run wallabag, upgrade to 2.6.18 or later, clear `var/cache`, and review the tagging rules your users have stored. Until you can upgrade, turn off public registration and remove tagging rules belonging to users you do not trust.
 
@@ -157,8 +158,9 @@ After upgrading, look through the tagging rules your users have stored. A legiti
 | 2026-11-19 | Maintainers closed our report and handled it in one advisory for the import path |
 | 2026-11-19 | wallabag 2.6.18 released, [GHSA-2cfc-5mg3-74jc](https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc) published |
 | 2026-12-02 | This write-up published |
+| 2026-12-03 | Write-up updated for the merged advisory and its 8.8 rating |
 
-The maintainers fixed it the day after our report. Several other researchers reported the same import path independently, and the advisory credits all of them.
+The maintainers fixed it the day after our report. Other researchers found the same import path independently, and the advisory merges the reports into one and credits ten reporters. With the code execution case included, it is rated 8.8 (high).
 
 ## References
 
