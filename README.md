@@ -22,6 +22,7 @@ One folder per project, one folder per finding inside it:
 | Project | Finding | Advisory | Fixed in | Authors |
 |---|---|---|---|---|
 | wallabag | [Account takeover through imported tagging rules](wallabag/GHSA-2cfc-5mg3-74jc-tagging-rule-import-account-takeover) | [GHSA-2cfc-5mg3-74jc](https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc) | 2.6.18 | Drake Axelrod, Simon Nilsson |
+| rclone | [Reading outside the served root through planted symlinks in rclone serve](rclone/GHSA-5wv3-crj9-jw4r-serve-links-symlink-read) | [GHSA-5wv3-crj9-jw4r](https://github.com/rclone/rclone/security/advisories/GHSA-5wv3-crj9-jw4r) | 1.76.1 | Drake Axelrod, Simon Nilsson, Mattias Döj, Jesse Watson, Patrik Jezierski, Magdalena Glinkowska |
 
 ## Use
 

@@ -1,0 +1,44 @@
+# Lab: two rclone servers from the official image, loopback only.
+#   restic  http://127.0.0.1:8094  serve restic --links --private-repos, users alice and bob (htpasswd)
+#   webdav  http://127.0.0.1:8095  serve webdav --links, user alice
+# The same two servers on the fixed release, for comparison (docker compose --profile fixed up -d):
+#   restic-fixed  http://127.0.0.1:8096    webdav-fixed  http://127.0.0.1:8097
+# Passwords are lab values (alice / alicepw, bob / bobpw). Do not expose these ports.
+services:
+  restic:
+    image: rclone/rclone:1.76.0
+    command: serve restic --addr :8094 --links --private-repos --htpasswd /lab/htpasswd /srv/restic
+    ports:
+      - "127.0.0.1:8094:8094"
+    volumes:
+      - ./htpasswd:/lab/htpasswd:ro
+      - restic:/srv/restic
+  webdav:
+    image: rclone/rclone:1.76.0
+    command: serve webdav --addr :8095 --links --user alice --pass alicepw /srv/webdav
+    ports:
+      - "127.0.0.1:8095:8095"
+    volumes:
+      - webdav:/srv/webdav
+  restic-fixed:
+    profiles: ["fixed"]
+    image: rclone/rclone:1.76.1
+    command: serve restic --addr :8096 --links --private-repos --htpasswd /lab/htpasswd /srv/restic
+    ports:
+      - "127.0.0.1:8096:8096"
+    volumes:
+      - ./htpasswd:/lab/htpasswd:ro
+      - restic-fixed:/srv/restic
+  webdav-fixed:
+    profiles: ["fixed"]
+    image: rclone/rclone:1.76.1
+    command: serve webdav --addr :8097 --links --user alice --pass alicepw /srv/webdav
+    ports:
+      - "127.0.0.1:8097:8097"
+    volumes:
+      - webdav-fixed:/srv/webdav
+volumes:
+  restic:
+  webdav:
+  restic-fixed:
+  webdav-fixed:
