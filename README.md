@@ -17,6 +17,8 @@ One folder per project, one folder per finding inside it:
   repro/         reproducer input and build notes
 ```
 
+Each write-up starts with a block of front matter (title, advisory, scores, authors, related reading). [drake.sh](https://drake.sh/research) builds its research pages from these files, so a finding is written once, here.
+
 ## Published findings
 
 | Project | Finding | Advisory | Fixed in | Authors |

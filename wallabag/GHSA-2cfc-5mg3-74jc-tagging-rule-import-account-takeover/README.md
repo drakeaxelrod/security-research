@@ -1,3 +1,52 @@
+---
+slug: wallabag-tagging-rule-import-account-takeover
+title: Account takeover through imported tagging rules in wallabag
+description: "Unvalidated tagging rule imports in wallabag 2.4.0 to 2.6.17 let a user steal another user's reset token. The advisory rates the path 8.8 (high)."
+og:
+  title: Account takeover through imported tagging rules in wallabag
+  description: How an unvalidated JSON import in wallabag turned the tagging rule engine into a cross-user oracle, and how we used it to take over another account. The advisory, GHSA-2cfc-5mg3-74jc, rates the same import path as remote code execution (CVSS 8.8).
+coauthors:
+  - simon
+createdAt: 2026-12-02
+updatedAt: 2026-12-03
+publish: 2026-12-02
+draft: false
+tags:
+  - Vulnerability Research
+  - wallabag
+  - Account Takeover
+  - Broken Access Control
+  - Input Validation
+  - PHP
+  - Coordinated Disclosure
+research:
+  id: GHSA-2cfc-5mg3-74jc
+  kind: advisory
+  product: wallabag 2.4.0 to 2.6.17
+  # The advisory's score. It merges reports of the import path, including the
+  # code execution case; our account-takeover score is in the article's table.
+  cvss: 8.8
+  cvssVector: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H
+  status: patched
+  disclosed: 2026-11-19
+  advisory: https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc
+  # The article opens with its own facts table (both scores, CWE, fixed version).
+  card: false
+related:
+  - title: "Security research"
+    href: "/notes/research"
+    description: "Other disclosed findings, with severity and fix status."
+  - title: "Planted symlinks in rclone serve"
+    href: "/notes/research/rclone-serve-links-symlink-read"
+    description: "Another finding where a second input path skipped the check the first one had."
+  - title: "Authentication bypass"
+    href: "/notes/web/authentication-bypass"
+    description: "More password reset and account takeover bugs to test for."
+  - title: "Business logic flaws"
+    href: "/notes/web/business-logic-flaws"
+    description: "For import and export features that trust data they wrote themselves."
+---
+
 # Account takeover through imported tagging rules in wallabag
 
 By Drake Axelrod and Simon Nilsson.
@@ -35,13 +84,13 @@ The same tab has an import button that takes a JSON file of rules. That is where
 
 In wallabag 2.6.17, the import handler in `src/Wallabag/CoreBundle/Controller/ConfigController.php` built a `TaggingRule` for each object in the uploaded file and saved it straight away:
 
-```php
+```php title="ConfigController.php (2.6.17)"
 $content = json_decode(file_get_contents($file->getPathname()), true);
 
 if (\is_array($content)) {
     foreach ($content as $rule) {
         $taggingRule = new TaggingRule();
-        $taggingRule->setRule($rule['rule']);
+        $taggingRule->setRule($rule['rule']); // [!code highlight]
         $taggingRule->setTags($rule['tags']);
         $taggingRule->setConfig($config);
         $this->entityManager->persist($taggingRule);
@@ -75,7 +124,7 @@ A rule cannot return a value. It can only match or not match. When it matches, w
 
 String comparison with `>=` is case-sensitive and byte-ordered, so the attacker can read a secret one character at a time. For each position, import one rule per candidate character, each with its own tag:
 
-```json
+```json title="rules.json (position 0)"
 [
   {"rule": "tags.first.entries.first.user.confirmationToken >= \"-\"", "tags": ["k0x0"]},
   {"rule": "tags.first.entries.first.user.confirmationToken >= \"0\"", "tags": ["k0x1"]},
@@ -91,22 +140,29 @@ wallabag's reset tokens are 43 characters, so the read takes 44 rounds: 43 for t
 
 Our lab ran the official `wallabag/wallabag:2.6.17` Docker image. The only change from the defaults was an outgoing mail server (a local sink nobody read), so that password reset mail could be sent. Two ordinary users existed: `alice` as the attacker and `bob` as the victim. Bob had saved an entry tagged `recipes` before Alice did.
 
-#### Confirm the path lands on the victim
+<!-- steps -->
+
+### Confirm the path lands on the victim
 
 Alice imports two rules, one comparing `tags.first.entries.first.user.username` to `bob` and one to `alice`, and updates her own `recipes` entry. Only the `bob` rule adds its tag. The control rule tells her she is reading Bob's account and not her own.
-#### Request a password reset for the victim
+
+### Request a password reset for the victim
 
 Without logging in, Alice submits Bob's username on the "forgot password" page. wallabag stores a fresh `confirmationToken` on Bob's account and mails him a link. Alice never sees the mail.
-#### Read the token
+
+### Read the token
 
 Alice runs the 44 rounds above. At the end she imports two more rules: one testing the recovered token for equality, and one with the last character changed. Only the first matches.
-#### Reset the password and log in
+
+### Reset the password and log in
 
 Alice opens `/resetting/reset/<token>` without a session, sets a new password, and logs in as Bob. She can now read, change and delete everything in Bob's account.
 
+<!-- /steps -->
+
 Our proof-of-concept script does all of this with Alice's own login and anonymous requests. A run on a fresh instance:
 
-```text
+```text title="poc.py output (token shortened)"
 == ATTACK (attacker session and anonymous requests only) ==
 [1] logged in as attacker 'alice'
 [2] created own entry 2 with tag 'recipes'
@@ -123,7 +179,7 @@ requests sent: attacker 147, anonymous 3
 
 The whole attack took 150 requests. We checked separately on the server that Bob's old password no longer worked.
 
-The script and the rule files are in [`repro/`](repro/). It changes the victim's password, so run it only against an instance you own.
+The script and the rule files are in the [security-research repository](https://github.com/drakeaxelrod/security-research/tree/main/wallabag/GHSA-2cfc-5mg3-74jc-tagging-rule-import-account-takeover). It changes the victim's password, so run it only against an instance you own.
 
 ## Preconditions and limits
 
@@ -169,4 +225,6 @@ The maintainers fixed it the day after our report. Other researchers found the s
 - [Import validation fix (694ee73)](https://github.com/wallabag/wallabag/commit/694ee7320f9bc3457203902e7cd7db9351ee3718)
 - [Evaluation-time check (8484d28)](https://github.com/wallabag/wallabag/commit/8484d2865fadc4414ef64bcba8506103be6bbe0e)
 - [RulerZ](https://github.com/K-Phoen/rulerz) and the [Symfony PropertyAccess component](https://symfony.com/doc/current/components/property_access.html)
-- [Report as sent](advisory.md) and [reproduction material](repro/)
+- [Report, PoC and lab setup](https://github.com/drakeaxelrod/security-research/tree/main/wallabag/GHSA-2cfc-5mg3-74jc-tagging-rule-import-account-takeover)
+- [advisory.md](advisory.md): the report as sent to the maintainers <!-- public-only -->
+- [repro/](repro): the lab and scripts <!-- public-only -->

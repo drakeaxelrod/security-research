@@ -1,3 +1,54 @@
+---
+slug: rclone-serve-links-symlink-read
+title: Reading outside the served root through planted symlinks in rclone serve
+description: "With --links, rclone serve restic and serve webdav up to 1.76.0 let a logged-in client plant a symlink, read host files and cross --private-repos."
+og:
+  title: Reading outside the served root through planted symlinks in rclone serve
+  description: How an upload named NAME.rclonelink became a real symlink on rclone's serve restic and serve webdav, and what it gave a logged-in client. Fixed in rclone 1.76.1, advisory GHSA-5wv3-crj9-jw4r (CVSS 4.0 7.6, high).
+coauthors:
+  - simon
+  - mattias
+  - jesse
+  - patrik
+  - magdalena
+createdAt: 2026-12-10
+updatedAt: 2026-12-10
+publish: 2026-12-10
+draft: false
+tags:
+  - Vulnerability Research
+  - rclone
+  - Symlink
+  - Path Traversal
+  - Broken Access Control
+  - Go
+  - Coordinated Disclosure
+research:
+  id: GHSA-5wv3-crj9-jw4r
+  kind: advisory
+  product: rclone up to 1.76.0
+  cvss: 7.6
+  cvssVector: CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+  status: patched
+  disclosed: 2026-12-09
+  advisory: https://github.com/rclone/rclone/security/advisories/GHSA-5wv3-crj9-jw4r
+  # The article opens with its own facts table (score, CWEs, fixed version).
+  card: false
+related:
+  - title: "Security research"
+    href: "/notes/research"
+    description: "Other disclosed findings, with severity and fix status."
+  - title: "Path traversal"
+    href: "/notes/web/path-traversal"
+    description: "The same goal by other routes: getting a server to open a file outside the folder it meant to serve."
+  - title: "Account takeover in wallabag"
+    href: "/notes/research/wallabag-tagging-rule-import-account-takeover"
+    description: "Another case of one input path skipping a check that the main path enforces."
+  - title: "API security"
+    href: "/notes/web/api-security"
+    description: "For the cross-user half: testing whether a server checks what each user may reach."
+---
+
 # Reading outside the served root through planted symlinks in rclone serve
 
 By Drake Axelrod, Simon Nilsson, Mattias Döj, Jesse Watson, Patrik Jezierski and Magdalena Glinkowska.
@@ -92,6 +143,8 @@ curl -u bob:bobpw -X POST --data-binary 'bob-repository-config-canary-5512' http
 
 Everything after that uses only alice's login.
 
+<!-- steps -->
+
 ### Confirm the control holds
 
 Asked directly, the server refuses:
@@ -140,6 +193,7 @@ $ curl -s -w '\n[HTTP %{http_code}]\n' -u alice:alicepw -X DELETE \
 
 A user who can delete files in another user's restic repository can destroy that user's backups.
 
+<!-- /steps -->
 
 ## Reading outside the served root
 
@@ -235,11 +289,11 @@ The maintainers accepted the report within a day and shipped a fix nine days aft
 ## References
 
 - [GHSA-5wv3-crj9-jw4r](https://github.com/rclone/rclone/security/advisories/GHSA-5wv3-crj9-jw4r): vendor advisory, with the full report, both scripts and the patch notes
-- [advisory.md](advisory.md): the report as sent to the maintainers
-- [repro/](repro): a compose file that starts both servers on 1.76.0 and on 1.76.1, both scripts, and the output of each run
-- [The same write-up on drake.sh](https://drake.sh/notes/research/rclone-serve-links-symlink-read)
+- [Report, scripts and lab](https://github.com/drakeaxelrod/security-research/tree/main/rclone/GHSA-5wv3-crj9-jw4r-serve-links-symlink-read): a compose file that starts both servers on 1.76.0 and on 1.76.1, and the output of each run
 - [GHSA-cf44-9pgv-m4xc](https://github.com/advisories/GHSA-cf44-9pgv-m4xc): CVE-2026-54572, the earlier fix that put writes behind `os.Root`
 - [GHSA-fqj9-69pf-6pjg](https://github.com/advisories/GHSA-fqj9-69pf-6pjg): the earlier `--private-repos` bypass through `..` in the URL path
 - [rclone local back end documentation](https://rclone.org/local/), for `--links` and `--local-links`
 - [rclone serve restic](https://rclone.org/commands/rclone_serve_restic/) and [rclone serve webdav](https://rclone.org/commands/rclone_serve_webdav/)
 - [Go `os.Root`](https://pkg.go.dev/os#Root), the containment primitive the fix extends to reads
+- [advisory.md](advisory.md): the report as sent to the maintainers <!-- public-only -->
+- [repro/](repro): the lab and scripts <!-- public-only -->
