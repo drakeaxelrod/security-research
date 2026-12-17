@@ -25,6 +25,7 @@ Each write-up starts with a block of front matter (title, advisory, scores, auth
 |---|---|---|---|---|
 | wallabag | [Account takeover through imported tagging rules](wallabag/GHSA-2cfc-5mg3-74jc-tagging-rule-import-account-takeover) | [GHSA-2cfc-5mg3-74jc](https://github.com/wallabag/wallabag/security/advisories/GHSA-2cfc-5mg3-74jc) | 2.6.18 | Drake Axelrod, Simon Nilsson |
 | rclone | [Reading outside the served root through planted symlinks in rclone serve](rclone/GHSA-5wv3-crj9-jw4r-serve-links-symlink-read) | [GHSA-5wv3-crj9-jw4r](https://github.com/rclone/rclone/security/advisories/GHSA-5wv3-crj9-jw4r) | 1.76.1 | Drake Axelrod, Simon Nilsson, Mattias Döj, Jesse Watson, Patrik Jezierski, Magdalena Glinkowska |
+| EspoCRM | [Recovering hidden field values through the stream filter](espocrm/GHSA-h9ff-3q26-2v3h-stream-where-hidden-field-values) | [GHSA-h9ff-3q26-2v3h](https://github.com/espocrm/espocrm/security/advisories/GHSA-h9ff-3q26-2v3h) | 10.1.5 | Drake Axelrod, Simon Nilsson, Mattias Döj |
 
 ## Use
 

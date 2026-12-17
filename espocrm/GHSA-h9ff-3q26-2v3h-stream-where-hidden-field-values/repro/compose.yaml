@@ -1,0 +1,31 @@
+# EspoCRM lab for GHSA-h9ff-3q26-2v3h. Loopback only. All passwords are lab values.
+#   vulnerable: http://127.0.0.1:9584  (espocrm/espocrm:10.1.4-apache)
+#   fixed:      http://127.0.0.1:9585  (espocrm/espocrm:10.1.5-apache)
+name: espocrm-ghsa-h9ff
+x-db: &db
+  image: mariadb:11.4
+  environment:
+    MARIADB_ROOT_PASSWORD: lab-root-pw
+    MARIADB_DATABASE: espocrm
+    MARIADB_USER: espocrm
+    MARIADB_PASSWORD: lab-db-pw
+  healthcheck: {test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 5s, timeout: 5s, retries: 30}
+x-env: &env
+  ESPOCRM_DATABASE_PLATFORM: Mysql
+  ESPOCRM_DATABASE_USER: espocrm
+  ESPOCRM_DATABASE_PASSWORD: lab-db-pw
+  ESPOCRM_ADMIN_USERNAME: admin
+  ESPOCRM_ADMIN_PASSWORD: lab-admin-pw
+services:
+  db-vuln: *db
+  db-fixed: *db
+  vuln:
+    image: espocrm/espocrm:10.1.4-apache
+    depends_on: {db-vuln: {condition: service_healthy}}
+    environment: {<<: *env, ESPOCRM_DATABASE_HOST: db-vuln, ESPOCRM_SITE_URL: "http://127.0.0.1:9584"}
+    ports: ["127.0.0.1:9584:80"]
+  fixed:
+    image: espocrm/espocrm:10.1.5-apache
+    depends_on: {db-fixed: {condition: service_healthy}}
+    environment: {<<: *env, ESPOCRM_DATABASE_HOST: db-fixed, ESPOCRM_SITE_URL: "http://127.0.0.1:9585"}
+    ports: ["127.0.0.1:9585:80"]
